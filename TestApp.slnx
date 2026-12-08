@@ -5,5 +5,7 @@
     <Project Path="Infrastructure/Infrastructure.csproj" />
     <Project Path="WebApi/WebApi.csproj" />
   </Folder>
-  <Folder Name="/test/" />
+  <Folder Name="/test/">
+    <Project Path="Domain.UnitTests/Domain.UnitTests.csproj" />
+  </Folder>
 </Solution>
