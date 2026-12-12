@@ -1,4 +1,5 @@
 using Application.Common.Interfaces.Products;
+using Application.Common.Models;
 using Application.Features.Products.Dto;
 using Domain.Entities;
 using Domain.Exceptions;
@@ -8,6 +9,8 @@ namespace Application.Features.Products
 {
     public class ProductService : IProductService
     {
+        private const int MaxPageSize = 100;
+
         private readonly IProductRepository _productRepository;
         private readonly IUnitOfWork _unitOfWork;
 
@@ -20,15 +23,46 @@ namespace Application.Features.Products
         public async Task<List<ProductDto>> GetAllProductsAsync()
         {
             var products = await _productRepository.GetAllAsync();
-            return products.Select(p => new ProductDto
+            return products.Select(MapToDto).ToList();
+        }
+
+        public async Task<KeysetPagedResult<ProductDto>> GetProductsPagedAsync(ProductQueryParameters parameters)
+        {
+            var pageSize = parameters.PageSize;
+            if (pageSize < 1)
             {
-                id = p.Id,
-                sku = p.Sku,
-                name = p.Name,
-                description = p.Description,
-                quantity = p.Quantity,
-                price = p.Price
-            }).ToList();
+                pageSize = 20;
+            }
+            else if (pageSize > MaxPageSize)
+            {
+                pageSize = MaxPageSize;
+            }
+
+            // Kỹ thuật Take(pageSize + 1): không cần chạy SELECT COUNT(*) quét cả triệu dòng
+            var products = await _productRepository.GetKeysetPageAsync(
+                parameters.Search,
+                parameters.MinPrice,
+                parameters.MaxPrice,
+                parameters.LastCreatedAt,
+                parameters.LastId,
+                pageSize + 1);
+
+            var hasNextPage = products.Count > pageSize;
+            if (hasNextPage)
+            {
+                products.RemoveAt(products.Count - 1);
+            }
+
+            var lastItem = products.LastOrDefault();
+
+            return new KeysetPagedResult<ProductDto>
+            {
+                Items = products.Select(MapToDto).ToList(),
+                PageSize = pageSize,
+                HasNextPage = hasNextPage,
+                NextCreatedAt = hasNextPage && lastItem != null ? lastItem.CreateAt : null,
+                NextId = hasNextPage && lastItem != null ? lastItem.Id : null
+            };
         }
 
         public async Task<ProductDto> GetProductByIdAsync(Guid id)
@@ -39,15 +73,7 @@ namespace Application.Features.Products
                 throw new NotFoundException(nameof(Product), id);
             }
 
-            return new ProductDto
-            {
-                id = product.Id,
-                sku = product.Sku,
-                name = product.Name,
-                description = product.Description,
-                quantity = product.Quantity,
-                price = product.Price
-            };
+            return MapToDto(product);
         }
 
         public async Task<ProductDto> CreateProductAsync(CreateProductRequest request)
@@ -67,15 +93,7 @@ namespace Application.Features.Products
             await _productRepository.AddAsync(product);
             await _unitOfWork.SaveChangesAsync();
 
-            return new ProductDto
-            {
-                id = product.Id,
-                sku = product.Sku,
-                name = product.Name,
-                description = product.Description,
-                quantity = product.Quantity,
-                price = product.Price
-            };
+            return MapToDto(product);
         }
 
         public async Task<ProductDto> UpdateProductAsync(Guid id, CreateProductRequest request)
@@ -96,6 +114,11 @@ namespace Application.Features.Products
             _productRepository.Update(product);
             await _unitOfWork.SaveChangesAsync();
 
+            return MapToDto(product);
+        }
+
+        private static ProductDto MapToDto(Product product)
+        {
             return new ProductDto
             {
                 id = product.Id,

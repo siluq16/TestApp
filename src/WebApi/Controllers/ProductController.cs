@@ -30,6 +30,13 @@ namespace WebApi.Controllers
             return Ok(products);
         }
 
+        [HttpGet("paged")]
+        public async Task<IActionResult> GetPaged([FromQuery] ProductQueryParameters parameters)
+        {
+            var result = await _productService.GetProductsPagedAsync(parameters);
+            return Ok(result);
+        }
+
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id)
         {

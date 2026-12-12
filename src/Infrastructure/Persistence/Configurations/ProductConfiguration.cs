@@ -10,6 +10,9 @@ namespace Infrastructure.Persistence.Configurations
         {
             builder.HasKey(e => e.Id);
             builder.HasIndex(e => e.Sku).IsUnique();
+            builder.HasIndex(e => new { e.CreateAt, e.Id });
+            builder.HasIndex(e => e.Price);
+
             builder.Property(e => e.Sku).IsRequired().HasMaxLength(50);
             builder.Property(e => e.Name).IsRequired().HasMaxLength(100);
             builder.Property(e => e.Description).HasMaxLength(500);
