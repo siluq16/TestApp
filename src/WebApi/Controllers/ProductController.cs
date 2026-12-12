@@ -1,7 +1,8 @@
-using Application.Common.Interfaces.Excel;
 using Application.Common.Interfaces.Products;
-using Application.Common.Models.Excel;
 using Application.Features.Products.Dto;
+using ExcelExporter.Abstractions;
+using ExcelExporter.Builders;
+using ExcelExporter.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.Models;

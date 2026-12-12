@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/libs/">
+    <Project Path="libs/ExcelExporter/ExcelExporter.csproj" Id="b20abb72-2c4c-4af0-a2d4-ee05b274ac04" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Application/Application.csproj" />
     <Project Path="src/Domain/Domain.csproj" />

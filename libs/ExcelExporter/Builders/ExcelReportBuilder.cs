@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
+using ExcelExporter.Models;
 using System.Linq.Expressions;
-using System.Text;
 
-namespace Application.Common.Models.Excel
+namespace ExcelExporter.Builders
 {
     public class ExcelReportBuilder<T>
     {
-        private readonly ExcelReportOptions _options = new();
+        private readonly ExcelReportOptions _options = new ExcelReportOptions();
         private int _nextOrder = 0;
 
         private ExcelReportBuilder(string? title)
@@ -15,7 +13,10 @@ namespace Application.Common.Models.Excel
             _options.Header.Title = title;
         }
 
-        public static ExcelReportBuilder<T> Create(string? title = null) => new(title);
+        public static ExcelReportBuilder<T> Create(string? title = null)
+        {
+            return new ExcelReportBuilder<T>(title);
+        }
 
         public ExcelReportBuilder<T> WithSheetName(string sheetName)
         {
@@ -67,21 +68,31 @@ namespace Application.Common.Models.Excel
             };
 
             var colBuilder = new ExcelColumnBuilder(config);
-            configure?.Invoke(colBuilder);
+            if (configure != null)
+            {
+                configure(colBuilder);
+            }
 
             _options.Columns.Add(config);
             return this;
         }
 
-        public ExcelReportOptions Build() => _options;
+        public ExcelReportOptions Build()
+        {
+            return _options;
+        }
 
         private static string ExtractPropertyName<TProp>(Expression<Func<T, TProp>> expression)
         {
             if (expression.Body is MemberExpression member)
+            {
                 return member.Member.Name;
+            }
 
-            if (expression.Body is UnaryExpression { Operand: MemberExpression unaryMember })
+            if (expression.Body is UnaryExpression unary && unary.Operand is MemberExpression unaryMember)
+            {
                 return unaryMember.Member.Name;
+            }
 
             throw new ArgumentException("Biểu thức phải trỏ tới một property hợp lệ.", nameof(expression));
         }
@@ -90,7 +101,11 @@ namespace Application.Common.Models.Excel
     public class ExcelColumnBuilder
     {
         private readonly ExcelColumnConfig _config;
-        internal ExcelColumnBuilder(ExcelColumnConfig config) => _config = config;
+
+        internal ExcelColumnBuilder(ExcelColumnConfig config)
+        {
+            _config = config;
+        }
 
         public ExcelColumnBuilder Header(string text) { _config.HeaderText = text; return this; }
         public ExcelColumnBuilder Width(double width) { _config.Width = width; return this; }

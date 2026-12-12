@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Application.Common.Models.Excel
+namespace ExcelExporter.Models
 {
     public class ExcelThemeOptions
     {
@@ -29,9 +25,9 @@ namespace Application.Common.Models.Excel
 
     public static class ExcelThemes
     {
-        public static ExcelThemeOptions OceanBlue => new();
+        public static ExcelThemeOptions OceanBlue => new ExcelThemeOptions();
 
-        public static ExcelThemeOptions EmeraldGreen => new()
+        public static ExcelThemeOptions EmeraldGreen => new ExcelThemeOptions
         {
             TitleBackgroundHex = "#1B5E20",
             TitleTextHex = "#FFFFFF",
@@ -43,7 +39,7 @@ namespace Application.Common.Models.Excel
             FooterTextHex = "#1B5E20"
         };
 
-        public static ExcelThemeOptions SlateGray => new()
+        public static ExcelThemeOptions SlateGray => new ExcelThemeOptions
         {
             TitleBackgroundHex = "#263238",
             TitleTextHex = "#FFFFFF",

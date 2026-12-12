@@ -1,4 +1,4 @@
-﻿using Application.Common.Models.Excel;
+using ExcelExporter.Models;
 
 namespace WebApi.Models
 {

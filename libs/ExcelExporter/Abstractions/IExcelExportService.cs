@@ -1,9 +1,6 @@
-﻿using Application.Common.Models.Excel;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using ExcelExporter.Models;
 
-namespace Application.Common.Interfaces.Excel
+namespace ExcelExporter.Abstractions
 {
     public interface IExcelExportService
     {

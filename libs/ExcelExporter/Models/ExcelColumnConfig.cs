@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Application.Common.Models.Excel
+namespace ExcelExporter.Models
 {
     public class ExcelColumnConfig
     {
@@ -14,8 +10,6 @@ namespace Application.Common.Models.Excel
         public ExcelHorizontalAlignment Alignment { get; set; } = ExcelHorizontalAlignment.Auto;
         public ExcelAggregationType Aggregation { get; set; } = ExcelAggregationType.None;
         public bool IsVisible { get; set; } = true;
-
-        // Cho phép biến đổi giá trị khi xuất (vd: bool -> "Còn hàng" / "Hết hàng")
         public Func<object?, object?>? ValueFormatter { get; set; }
     }
 }

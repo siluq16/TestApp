@@ -1,5 +1,8 @@
 using Application;
+using Application.Common.Interfaces.Auth;
+using ExcelExporter;
 using Infrastructure;
+using Infrastructure.Persistence;
 using WebApi.Extensions;
 using WebApi.Middlewares;
 
@@ -12,6 +15,7 @@ builder.Services.AddProblemDetails();
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
+    .AddExcelExporter()
     .AddJwtAuthentication(builder.Configuration);
 builder.Services.AddOpenApi();
 
@@ -21,6 +25,13 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
+    using (var scope = app.Services.CreateScope())
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        await DbSeeder.SeedAsync(dbContext, passwordHasher);
+    }
+
     app.MapOpenApi();
 }
 

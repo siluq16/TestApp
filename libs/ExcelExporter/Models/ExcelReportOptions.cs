@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Application.Common.Models.Excel
+namespace ExcelExporter.Models
 {
     public class ExcelReportOptions
     {
@@ -14,8 +10,8 @@ namespace Application.Common.Models.Excel
         public bool AutoFitColumns { get; set; } = true;
         public bool ShowGridLines { get; set; } = true;
 
-        public ExcelHeaderOptions Header { get; set; } = new();
+        public ExcelHeaderOptions Header { get; set; } = new ExcelHeaderOptions();
         public ExcelThemeOptions Theme { get; set; } = ExcelThemes.OceanBlue;
-        public List<ExcelColumnConfig> Columns { get; set; } = new();
+        public List<ExcelColumnConfig> Columns { get; set; } = new List<ExcelColumnConfig>();
     }
 }
