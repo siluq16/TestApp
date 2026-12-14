@@ -5,6 +5,7 @@ using Infrastructure;
 using Infrastructure.Persistence;
 using WebApi.Extensions;
 using WebApi.Middlewares;
+using WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services
     .AddInfrastructure(builder.Configuration)
     .AddExcelExporter()
     .AddJwtAuthentication(builder.Configuration);
+builder.Services.AddScoped<ProductReportService>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

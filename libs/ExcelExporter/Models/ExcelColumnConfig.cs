@@ -11,5 +11,8 @@ namespace ExcelExporter.Models
         public ExcelAggregationType Aggregation { get; set; } = ExcelAggregationType.None;
         public bool IsVisible { get; set; } = true;
         public Func<object?, object?>? ValueFormatter { get; set; }
+        public string? GroupHeader { get; set; }
+        public string? FormulaTemplate { get; set; } // Vd: "=E{row}*F{row}"
+        public List<ExcelConditionalRule> ConditionalRules { get; set; } = new List<ExcelConditionalRule>();
     }
 }

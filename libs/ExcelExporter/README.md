@@ -1,38 +1,61 @@
-# ExcelExporter
+# ExcelExporter (v1.3.0)
 
-Thư viện xuất báo cáo Excel (`.xlsx`) cho .NET sử dụng **ClosedXML**, hỗ trợ Fluent Builder, Theme màu sắc, Zebra Striping, Freeze Header, AutoFilter và công thức Excel tự động (`SUM`, `AVERAGE`, `COUNTA`, `MIN`, `MAX`).
+Thư viện xuất báo cáo Excel (`.xlsx`) độc lập cho .NET sử dụng **ClosedXML** + **Compiled Expression Delegate**.
 
-## Cài đặt & Đăng ký DI
+## Tính năng chính
+- **Xuất nhanh:** `ExportSimple<T>` (tự quét property hoặc đọc `[ExcelColumn]`).
+- **Fluent Builder:** `ExcelReportBuilder<T>` (Theme, Banner, Logo PNG, Header 2 tầng, Cột công thức `AddFormulaColumn`, `GroupBy` + `SUBTOTAL`, Conditional Formatting, Chữ ký, In A4 ngang).
+- **Multi-Sheet Workbook:** `ExportWorkbook` + `SheetRangeInfo` tự động liên kết công thức xuyên sheet.
+- **Xuất từ Template có sẵn Biểu đồ / PivotTable:** `ExportFromTemplate` (từ đường dẫn file, tự thay `{{Placeholder}}`).
 
+## Đăng ký DI
 ```csharp
 using ExcelExporter;
 
 builder.Services.AddExcelExporter();
 ```
 
-## Cách sử dụng
+## Ví dụ nhanh
 
-### 1. Xuất nhanh (Simple)
+### 1. Xuất báo cáo chuẩn bằng Fluent Builder
 ```csharp
-byte[] bytes = _excelExportService.ExportSimple(products, "Products");
-```
-
-### 2. Xuất báo cáo chuẩn bằng Fluent Builder
-```csharp
-using ExcelExporter.Builders;
-using ExcelExporter.Models;
-
-var options = ExcelReportBuilder<ProductDto>.Create("BÁO CÁO DANH SÁCH SẢN PHẨM")
+var options = ExcelReportBuilder<ProductDto>.Create("BÁO CÁO TỒN KHO")
     .WithSheetName("SanPham")
-    .WithSubtitle("Hệ thống quản lý")
-    .WithMetadata("Ngày xuất", DateTime.Now.ToString("dd/MM/yyyy HH:mm"))
     .WithTheme(ExcelThemes.OceanBlue)
+    .WithLogo(logoBytes)
     .IncludeRowNumber()
-    .AddColumn(x => x.sku, c => c.Header("Mã SKU").Center().Width(16))
-    .AddColumn(x => x.name, c => c.Header("Tên sản phẩm").Width(30))
-    .AddColumn(x => x.quantity, c => c.Header("Số lượng").Format("#,##0").Sum())
-    .AddColumn(x => x.price, c => c.Header("Đơn giá").Format("#,##0 \"₫\"").Average())
+    .AddColumn(x => x.sku, c => c.InGroup("THÔNG TIN").Header("Mã SKU").Center())
+    .AddColumn(x => x.quantity, c => c.InGroup("GIÁ TRỊ").Header("Số lượng").Sum().HighlightWhenLessOrEqual(15))
+    .AddFormulaColumn("Thành tiền", "=C{row}*D{row}", c => c.InGroup("GIÁ TRỊ").Format("#,##0 \"₫\"").Sum())
+    .WithPrintSetup(new ExcelPrintOptions { Landscape = true })
     .Build();
 
 byte[] bytes = _excelExportService.Export(products, options);
+```
+
+### 2. Multi-Sheet với `SheetRangeInfo` động
+```csharp
+byte[] bytes = _excelExportService.ExportWorkbook(wb =>
+{
+    wb.AddSheet(products, detailOptions, out var range);
+    wb.AddSummarySheet(new ExcelSummarySheetOptions
+    {
+        SheetName = "TongQuan",
+        Title = "TỔNG HỢP",
+        Kpis = new List<ExcelKpiItem>
+        {
+            new ExcelKpiItem { Label = "Tổng SL", FormulaA1 = $"=SUM({range.SheetName}!E{range.FirstDataRow}:E{range.LastDataRow})" }
+        }
+    }, insertFirst: true);
+});
+```
+
+### 3. Xuất từ Template có sẵn biểu đồ
+```csharp
+byte[] bytes = _excelExportService.ExportFromTemplate(
+    templatePath: "Templates/RevenueTemplate.xlsx",
+    dataSheetName: "Data",
+    data: revenues,
+    startRow: 2,
+    placeholders: new Dictionary<string, object?> { ["ReportDate"] = "14/12/2026" });
 ```

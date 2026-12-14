@@ -36,9 +36,23 @@ namespace ExcelExporter.Builders
             return this;
         }
 
+        public ExcelReportBuilder<T> WithMetadataAlignment(ExcelHorizontalAlignment alignment)
+        {
+            _options.Header.MetadataAlignment = alignment;
+            return this;
+        }
+
         public ExcelReportBuilder<T> WithTheme(ExcelThemeOptions theme)
         {
             _options.Theme = theme;
+            return this;
+        }
+
+        public ExcelReportBuilder<T> WithLogo(byte[] logoBytes, int widthPx = 80, int heightPx = 45)
+        {
+            _options.Header.LogoBytes = logoBytes;
+            _options.Header.LogoWidthPx = widthPx;
+            _options.Header.LogoHeightPx = heightPx;
             return this;
         }
 
@@ -74,6 +88,47 @@ namespace ExcelExporter.Builders
             }
 
             _options.Columns.Add(config);
+            return this;
+        }
+
+        public ExcelReportBuilder<T> AddFormulaColumn(string headerText, string formulaTemplate, Action<ExcelColumnBuilder>? configure = null)
+        {
+            var config = new ExcelColumnConfig
+            {
+                PropertyName = string.Empty,
+                HeaderText = headerText,
+                FormulaTemplate = formulaTemplate,
+                Order = _nextOrder++
+            };
+
+            var colBuilder = new ExcelColumnBuilder(config);
+            if (configure != null)
+            {
+                configure(colBuilder);
+            }
+
+            _options.Columns.Add(config);
+            return this;
+        }
+
+        public ExcelReportBuilder<T> GroupBy<TProp>(
+            Expression<Func<T, TProp>> propertySelector,
+            Func<object?, string>? labelFormatter = null)
+        {
+            _options.GroupByProperty = ExtractPropertyName(propertySelector);
+            _options.GroupLabelFormatter = labelFormatter;
+            return this;
+        }
+
+        public ExcelReportBuilder<T> WithPrintSetup(ExcelPrintOptions? printOptions = null)
+        {
+            _options.PrintOptions = printOptions ?? new ExcelPrintOptions();
+            return this;
+        }
+
+        public ExcelReportBuilder<T> WithSignature(ExcelSignatureOptions signature)
+        {
+            _options.Signature = signature;
             return this;
         }
 
@@ -117,5 +172,58 @@ namespace ExcelExporter.Builders
         public ExcelColumnBuilder Average() { _config.Aggregation = ExcelAggregationType.Average; return this; }
         public ExcelColumnBuilder Count() { _config.Aggregation = ExcelAggregationType.Count; return this; }
         public ExcelColumnBuilder Formatter(Func<object?, object?> fn) { _config.ValueFormatter = fn; return this; }
+        public ExcelColumnBuilder InGroup(string groupHeader)
+        {
+            _config.GroupHeader = groupHeader;
+            return this;
+        }
+
+        public ExcelColumnBuilder HighlightWhenLessOrEqual(
+            double threshold,
+            string backgroundHex = "#FFEBEE",
+            string textHex = "#C62828")
+        {
+            _config.ConditionalRules.Add(new ExcelConditionalRule
+            {
+                Operator = ExcelConditionOperator.LessThanOrEqual,
+                NumericValue = threshold,
+                BackgroundHex = backgroundHex,
+                TextHex = textHex,
+                Bold = true
+            });
+            return this;
+        }
+
+        public ExcelColumnBuilder HighlightWhenGreaterOrEqual(
+            double threshold,
+            string backgroundHex = "#E8F5E9",
+            string textHex = "#2E7D32")
+        {
+            _config.ConditionalRules.Add(new ExcelConditionalRule
+            {
+                Operator = ExcelConditionOperator.GreaterThanOrEqual,
+                NumericValue = threshold,
+                BackgroundHex = backgroundHex,
+                TextHex = textHex,
+                Bold = true
+            });
+            return this;
+        }
+
+        public ExcelColumnBuilder HighlightWhenEquals(
+            string textValue,
+            string backgroundHex = "#FFF8E1",
+            string textHex = "#F57F17")
+        {
+            _config.ConditionalRules.Add(new ExcelConditionalRule
+            {
+                Operator = ExcelConditionOperator.Equals,
+                TextValue = textValue,
+                BackgroundHex = backgroundHex,
+                TextHex = textHex,
+                Bold = true
+            });
+            return this;
+        }
     }
 }
